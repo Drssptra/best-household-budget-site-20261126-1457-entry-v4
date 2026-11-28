@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HearthLedger — Household Budget Dashboard</title>
+<meta name="description" content="HearthLedger: a complete household budget site — income vs spending, category budgets, savings goals, bills and transactions for the Alvarez family.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <div class="brand">🏠 Hearth<span>Ledger</span></div>
+    <div class="tagline">The Alvarez household budget — every dollar has a job.</div>
+  </div>
+  <div class="month-pill" id="monthPill">November 2026</div>
+</header>
+<nav class="tabs" aria-label="Sections">
+  <a href="#/dashboard" data-view="dashboard">Dashboard</a>
+  <a href="#/planner" data-view="planner">Budget Planner</a>
+  <a href="#/goals" data-view="goals">Savings Goals</a>
+  <a href="#/bills" data-view="bills">Bills &amp; Reminders</a>
+  <a href="#/transactions" data-view="transactions">Transactions</a>
+  <a href="#/tips" data-view="tips">Money Tips</a>
+</nav>
+<main>
+  <section class="view" id="view-dashboard">
+    <h1>November dashboard</h1>
+    <p class="lede">Income, spending and savings at a glance. Two salaries, freelance weekends and a garage rental bring in <b>$5,840</b> a month; the household spent <b>$4,434</b> and saved <b>$1,406</b> — a 24% savings rate.</p>
+    <div class="cards">
+      <div class="stat good"><div class="label">Monthly income</div><div class="value" id="statIncome">$5,840</div><div class="sub">5 sources · salaries $4,300</div></div>
+      <div class="stat"><div class="label">Spent in November</div><div class="value" id="statSpent">$4,434</div><div class="sub">of $4,620 budgeted · $186 left</div></div>
+      <div class="stat good"><div class="label">Saved this month</div><div class="value" id="statSaved">$1,406</div><div class="sub">24.1% savings rate · 6th month in a row</div></div>
+      <div class="stat warn"><div class="label">Over budget</div><div class="value" id="statOver">2 categories</div><div class="sub">Dining out +$30 · Entertainment +$10</div></div>
+    </div>
+    <div class="grid2r">
+      <div class="card">
+        <h3>Income vs spending — last 6 months</h3>
+        <p class="hint">Income has beaten spending every month since June. Total saved Jun–Nov: $7,926.</p>
+        <div id="trendChart"></div>
+      </div>
+      <div class="card">
+        <h3>Where the money went</h3>
+        <p class="hint">Housing is the biggest slice at $1,480 (33%). Dining out and entertainment are the only categories over budget.</p>
+        <div class="donut-wrap"><div id="donutChart"></div><div class="legend" id="donutLegend" style="flex:1;min-width:180px"></div></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Income breakdown</h3>
+        <p class="hint">Every source, every dollar.</p>
+        <table id="incomeTable"><thead><tr><th>Source</th><th class="num">Amount</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div class="card">
+        <h3>Top spending categories</h3>
+        <p class="hint">Share of the $4,434 spent.</p>
+        <table id="topCats"><thead><tr><th>Category</th><th class="num">Spent</th><th class="num">Share</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+    <div class="callout"><b>November verdict:</b> a strong month — $1,406 saved. The only leak is dining out ($310 vs a $280 budget). One fewer takeaway a week closes that gap entirely.</div>
+  </section>
+
+  <section class="view" id="view-planner">
+    <h1>Budget planner</h1>
+    <p class="lede">Set a budget per category, log spending as it happens, and watch the bars move. Add an expense below — totals, warnings and the dashboard update instantly.</p>
+    <form class="inline" id="expenseForm">
+      <div><label for="expDesc">What was it?</label><input id="expDesc" required placeholder="e.g. Weekly shop" size="22"></div>
+      <div><label for="expCat">Category</label><select id="expCat"></select></div>
+      <div><label for="expAmt">Amount ($)</label><input id="expAmt" type="number" min="0.01" step="0.01" required placeholder="0.00" style="width:110px"></div>
+      <button class="btn" type="submit">Add expense</button>
+    </form>
+    <p class="hint" id="plannerSummary" style="font-size:13px;color:#64748b"></p>
+    <div class="card" style="margin-top:12px">
+      <table id="plannerTable"><thead><tr><th>Category</th><th class="num">Budget</th><th class="num">Spent</th><th style="min-width:150px">Progress</th><th>Status</th><th></th></tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <section class="view" id="view-goals">
+    <h1>Savings goals</h1>
+    <p class="lede">Five goals, $17,300 saved towards $42,000 in targets. Add money to a goal and watch its bar grow — the emergency fund is 80% there.</p>
+    <div id="goalList"></div>
+  </section>
+
+  <section class="view" id="view-bills">
+    <h1>Bills &amp; reminders — December</h1>
+    <p class="lede">Ten bills due in December totalling $2,262. Rent is paid; five are on autopay. Mark a bill paid when it clears.</p>
+    <div class="card"><table id="billTable"><thead><tr><th>Bill</th><th class="num">Amount</th><th>Due</th><th>Autopay</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div class="callout"><b>Heads up:</b> the credit-card minimum ($412) is due Dec 22 and is <b>not</b> on autopay — set a reminder or pay it early to avoid the $29 late fee.</div>
+  </section>
+
+  <section class="view" id="view-transactions">
+    <h1>Transactions — November</h1>
+    <p class="lede">27 transactions: 23 spending, 4 income. Filter by category or search by name.</p>
+    <div class="filterbar" id="txFilters"></div>
+    <div class="card"><table id="txTable"><thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="num">Amount</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="view" id="view-tips">
+    <h1>Money tips that actually work</h1>
+    <p class="lede">Six habits behind this household’s 24% savings rate — each one tested on the Alvarez budget, not copied from a finance blog.</p>
+    <div class="tips" id="tipGrid"></div>
+  </section>
+</main>
+<footer>
+  HearthLedger — a demo household budget for the Alvarez family, built for the make.fun household-budget bounty. All figures are illustrative and internally consistent; nothing here is financial advice. Data stays in your browser.
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
